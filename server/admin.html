@@ -1,0 +1,1494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>NearCart — Admin Control Panel</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#0F172A;--surface:#1E293B;--surface2:#0F172A;--border:#334155;
+      --text:#F1F5F9;--muted:#94A3B8;--green:#10B981;--green-bg:#064E3B;
+      --blue:#38BDF8;--purple:#8B5CF6;--orange:#F97316;--red:#EF4444;
+      --yellow:#FBBF24;--sidebar-w:230px;
+    }
+    *{margin:0;padding:0;box-sizing:border-box}
+    body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);display:flex;height:100vh;overflow:hidden;font-size:14px}
+
+    /* ── SIDEBAR ── */
+    #sidebar{width:var(--sidebar-w);background:#0A1628;border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;overflow-y:auto}
+    .sb-brand{padding:20px 16px 14px;border-bottom:1px solid var(--border)}
+    .sb-brand .logo{display:flex;align-items:center;gap:8px}
+    .sb-brand .icon{width:34px;height:34px;background:var(--green);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:17px}
+    .sb-brand .name{font-size:16px;font-weight:800}
+    .sb-brand .sub{font-size:10px;color:var(--muted);margin-top:1px}
+    .sb-section{padding:12px 10px 4px;font-size:9px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);font-weight:600}
+    .sb-item{display:flex;align-items:center;gap:10px;padding:9px 14px;border-radius:8px;cursor:pointer;transition:.15s;color:var(--muted);font-size:13px;font-weight:500;margin:1px 6px}
+    .sb-item:hover{background:var(--surface);color:var(--text)}
+    .sb-item.active{background:var(--green-bg);color:var(--green)}
+    .sb-item .ic{font-size:16px;width:20px;text-align:center;flex-shrink:0}
+    .sb-badge{margin-left:auto;background:#DC2626;color:#fff;border-radius:999px;font-size:9px;font-weight:700;padding:1px 6px}
+    .sb-footer{margin-top:auto;padding:12px 14px;border-top:1px solid var(--border)}
+    .sb-footer .admin-info{display:flex;align-items:center;gap:8px}
+    .sb-footer .avatar{width:30px;height:30px;background:var(--purple);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px}
+    .sb-footer .admin-name{font-size:12px;font-weight:600}
+    .sb-footer .admin-role{font-size:10px;color:var(--muted)}
+    .api-link{display:flex;align-items:center;gap:8px;padding:7px 14px;margin:4px 6px;border-radius:8px;background:#1E293B;color:var(--muted);font-size:11px;text-decoration:none;border:1px solid var(--border)}
+    .api-link:hover{color:var(--text);border-color:var(--blue)}
+
+    /* ── MAIN ── */
+    #main{flex:1;overflow-y:auto;display:flex;flex-direction:column}
+    .topbar{display:flex;align-items:center;justify-content:space-between;padding:14px 24px;border-bottom:1px solid var(--border);background:var(--bg);flex-shrink:0;position:sticky;top:0;z-index:10}
+    .topbar-title{font-size:16px;font-weight:700}
+    .topbar-right{display:flex;align-items:center;gap:10px}
+    .pill{display:inline-flex;align-items:center;gap:5px;padding:4px 12px;border-radius:999px;font-size:11px;font-weight:600}
+    .pill-green{background:var(--green-bg);color:var(--green);border:1px solid #059669}
+    .pulse{width:7px;height:7px;background:var(--green);border-radius:50%;animation:pulse 1.4s infinite}
+    @keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+    .content{padding:24px;flex:1}
+
+    /* ── CARDS ── */
+    .stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:24px}
+    .stat-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:18px 20px}
+    .stat-val{font-size:26px;font-weight:800;line-height:1}
+    .stat-lbl{font-size:11px;color:var(--muted);margin-top:4px}
+    .stat-trend{font-size:11px;margin-top:8px;font-weight:600}
+    .up{color:var(--green)}.down{color:var(--red)}
+
+    .card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:0;margin-bottom:20px;overflow:hidden}
+    .card-head{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--border)}
+    .card-title{font-size:14px;font-weight:700;display:flex;align-items:center;gap:8px}
+    .card-body{padding:20px}
+
+    /* ── TABLES ── */
+    table{width:100%;border-collapse:collapse;font-size:13px}
+    th{text-align:left;padding:10px 14px;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.5px;font-weight:600;border-bottom:1px solid var(--border);background:var(--surface2)}
+    td{padding:12px 14px;border-bottom:1px solid #1E293B;vertical-align:middle}
+    tr:last-child td{border-bottom:none}
+    tr:hover td{background:#1A2744}
+
+    /* ── BADGES ── */
+    .badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:600}
+    .badge-green{background:#064E3B;color:#34D399}
+    .badge-blue{background:#0C2A4A;color:#38BDF8}
+    .badge-orange{background:#451A03;color:#FB923C}
+    .badge-red{background:#450A0A;color:#F87171}
+    .badge-gray{background:#334155;color:#94A3B8}
+    .badge-yellow{background:#451903;color:#FBBF24}
+    .badge-purple{background:#2E1065;color:#C084FC}
+
+    /* ── BUTTONS ── */
+    .btn{display:inline-flex;align-items:center;gap:5px;padding:7px 14px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;border:none;transition:.15s}
+    .btn-primary{background:var(--green);color:#fff}.btn-primary:hover{background:#059669}
+    .btn-secondary{background:var(--surface);color:var(--text);border:1px solid var(--border)}.btn-secondary:hover{background:#334155}
+    .btn-danger{background:#450A0A;color:#F87171;border:1px solid #7F1D1D}.btn-danger:hover{background:#7F1D1D;color:#fff}
+    .btn-blue{background:#0C2A4A;color:#38BDF8;border:1px solid #0369A1}.btn-blue:hover{background:#075985;color:#fff}
+    .btn-warn{background:#451A03;color:#FB923C;border:1px solid #9A3412}.btn-warn:hover{background:#9A3412;color:#fff}
+    .btn-purple{background:#2E1065;color:#C084FC;border:1px solid #6D28D9}.btn-purple:hover{background:#6D28D9;color:#fff}
+    .btn-sm{padding:4px 10px;font-size:11px;border-radius:6px}
+    .btn-xs{padding:3px 8px;font-size:10px;border-radius:5px}
+
+    /* ── FORMS ── */
+    .form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+    .form-row.three{grid-template-columns:1fr 1fr 1fr}
+    .form-row.one{grid-template-columns:1fr}
+    .form-group{display:flex;flex-direction:column;gap:4px}
+    label{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+    input,select,textarea{background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:9px 12px;border-radius:8px;font-size:13px;font-family:inherit;width:100%;transition:.15s;outline:none}
+    input:focus,select:focus,textarea:focus{border-color:var(--green);box-shadow:0 0 0 2px rgba(16,185,129,.15)}
+    textarea{resize:vertical;min-height:80px}
+    select option{background:#1E293B}
+    .toggle{position:relative;display:inline-block;width:40px;height:22px;cursor:pointer}
+    .toggle input{opacity:0;width:0;height:0}
+    .toggle-slider{position:absolute;top:0;left:0;right:0;bottom:0;background:#334155;border-radius:22px;transition:.3s}
+    .toggle-slider::before{content:'';position:absolute;width:16px;height:16px;left:3px;bottom:3px;background:#94A3B8;border-radius:50%;transition:.3s}
+    .toggle input:checked+.toggle-slider{background:var(--green)}
+    .toggle input:checked+.toggle-slider::before{transform:translateX(18px);background:#fff}
+
+    /* ── MODALS ── */
+    .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(4px);z-index:100;display:none;align-items:center;justify-content:center}
+    .modal-overlay.open{display:flex}
+    .modal{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:0;width:580px;max-width:95vw;max-height:90vh;overflow-y:auto;animation:slideIn .2s ease}
+    @keyframes slideIn{from{transform:translateY(-10px);opacity:0}to{transform:translateY(0);opacity:1}}
+    .modal-head{display:flex;justify-content:space-between;align-items:center;padding:18px 22px;border-bottom:1px solid var(--border)}
+    .modal-title{font-size:15px;font-weight:700}
+    .modal-close{background:none;border:none;color:var(--muted);cursor:pointer;font-size:20px;padding:2px 6px;border-radius:4px}
+    .modal-close:hover{background:var(--surface2);color:var(--text)}
+    .modal-body{padding:22px}
+    .modal-footer{padding:14px 22px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:8px;background:var(--surface2)}
+
+    /* ── CHAT ── */
+    .chat-bubble{padding:10px 14px;border-radius:12px;max-width:75%;font-size:13px;line-height:1.5}
+    .chat-user{background:#1E3A5F;border-radius:12px 12px 4px 12px;align-self:flex-start}
+    .chat-agent{background:var(--green-bg);color:#D1FAE5;border-radius:12px 12px 12px 4px;align-self:flex-end}
+    .chat-thread{display:flex;flex-direction:column;gap:10px;padding:14px;background:var(--surface2);border-radius:10px;max-height:200px;overflow-y:auto}
+
+    /* ── VIEWS ── */
+    .view{display:none}.view.active{display:block}
+
+    /* ── SEARCH ── */
+    .search-box{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:8px 12px;display:flex;align-items:center;gap:8px;min-width:220px}
+    .search-box input{background:none;border:none;color:var(--text);font-size:13px;outline:none;width:100%}
+
+    /* ── AVATAR ── */
+    .av{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0}
+
+    /* ── SECTION HEADER ── */
+    .sec-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+    .empty-state{text-align:center;padding:40px 20px;color:var(--muted)}
+    .empty-state .ei{font-size:36px;margin-bottom:10px}
+    .empty-state p{font-size:13px}
+
+    /* ── NOTIFICATIONS ── */
+    #toast{position:fixed;bottom:24px;right:24px;z-index:999;display:flex;flex-direction:column;gap:8px}
+    .toast-item{background:#1E293B;border:1px solid var(--border);border-radius:10px;padding:12px 16px;font-size:13px;font-weight:500;min-width:260px;animation:toastIn .2s ease;display:flex;align-items:center;gap:8px}
+    .toast-item.success{border-left:3px solid var(--green)}
+    .toast-item.error{border-left:3px solid var(--red)}
+    .toast-item.info{border-left:3px solid var(--blue)}
+    @keyframes toastIn{from{transform:translateX(20px);opacity:0}to{transform:translateX(0);opacity:1}}
+
+    /* ── PARENTAL CONTROL ── */
+    .pc-rule{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+    .pc-rule-title{font-weight:600;font-size:13px}
+    .pc-rule-sub{font-size:11px;color:var(--muted);margin-top:2px}
+
+    /* ── STORE CARD ── */
+    .store-card{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:12px}
+    .store-card-head{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:10px}
+    .store-card-name{font-weight:700;font-size:14px}
+    .store-card-sub{font-size:11px;color:var(--muted);margin-top:2px}
+    .store-meta{display:flex;gap:16px;font-size:12px;color:var(--muted)}
+    .store-meta span{display:flex;align-items:center;gap:4px}
+  </style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════
+     ADMIN / STORE OWNER LOGIN GATE
+══════════════════════════════════════════ -->
+<div id="login-overlay" style="position:fixed;inset:0;background:rgba(10,22,40,.97);z-index:2000;display:none;align-items:center;justify-content:center;padding:20px">
+  <div style="background:#1E293B;border:1px solid #334155;border-radius:16px;padding:28px;width:400px;max-width:95vw;box-shadow:0 24px 60px rgba(0,0,0,.6)">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:18px">
+      <div style="width:38px;height:38px;background:#10B981;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px">⚡</div>
+      <div>
+        <div style="font-size:18px;font-weight:800">NearCart Control Panel</div>
+        <div style="font-size:11px;color:#94A3B8">Sign in as Master Admin or Store Owner</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;margin-bottom:14px">
+      <button type="button" id="role-btn-admin" class="btn btn-primary" style="flex:1;justify-content:center" onclick="toggleLoginRole('super_admin')">👑 Master Admin</button>
+      <button type="button" id="role-btn-owner" class="btn btn-secondary" style="flex:1;justify-content:center" onclick="toggleLoginRole('store_owner')">🏬 Store Owner</button>
+    </div>
+    <div id="login-admin-fields">
+      <div class="form-group" style="margin-bottom:14px">
+        <label>Master Secret Key</label>
+        <input type="password" id="login-secret" placeholder="Enter admin secret (default: nearcart-master-2024)" value="nearcart-master-2024">
+      </div>
+    </div>
+    <div id="login-owner-fields" style="display:none">
+      <div class="form-group" style="margin-bottom:12px">
+        <label>Store ID</label>
+        <input type="text" id="login-store-id" placeholder="e.g. HUB-104" value="HUB-104">
+      </div>
+      <div class="form-group" style="margin-bottom:14px">
+        <label>Owner PIN</label>
+        <input type="password" id="login-pin" placeholder="4-digit PIN (e.g. 1040)" value="1040">
+      </div>
+    </div>
+    <div id="login-error" style="color:#F87171;font-size:12px;margin-bottom:10px;display:none"></div>
+    <button type="button" class="btn btn-primary" style="width:100%;justify-content:center;padding:10px" onclick="doLogin()">🔐 Sign In</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SIDEBAR
+══════════════════════════════════════════ -->
+<div id="sidebar">
+  <div class="sb-brand">
+    <div class="logo">
+      <div class="icon">⚡</div>
+      <div>
+        <div class="name">NearCart</div>
+        <div class="sub">Admin Control Panel</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sb-section">Main</div>
+  <div class="sb-item active" onclick="nav('dashboard')"><span class="ic">📊</span>Dashboard</div>
+  <div class="sb-item" onclick="nav('orders')"><span class="ic">📦</span>All Orders</div>
+  <div class="sb-item" onclick="nav('ledger')"><span class="ic">💰</span>Commissions & Payouts</div>
+  <div class="sb-item" onclick="nav('chat')"><span class="ic">💬</span>Customer Support <span class="sb-badge" id="chat-badge">2</span></div>
+
+  <div class="sb-section">Catalog</div>
+  <div class="sb-item" onclick="nav('products')"><span class="ic">🛒</span>Products & Pricing</div>
+  <div class="sb-item" onclick="nav('stores')"><span class="ic">🏬</span>Dark Stores</div>
+
+  <div class="sb-section">Accounts</div>
+  <div class="sb-item" onclick="nav('users')"><span class="ic">👥</span>Customer Accounts</div>
+  <div class="sb-item" onclick="nav('parental')"><span class="ic">🔒</span>Parental Controls</div>
+
+  <div class="sb-section">System</div>
+  <div class="sb-item" onclick="nav('settings')"><span class="ic">⚙️</span>Admin Settings</div>
+
+  <div style="height:12px"></div>
+  <a class="api-link" href="/dev" target="_blank">🔌 Developer API Console ↗</a>
+  <a class="api-link" href="/" onclick="window.open(location.port==='4000'?'http://localhost:3000':'/','_blank');return false;">📱 Open Customer App ↗</a>
+
+  <div class="sb-footer">
+    <div class="admin-info" style="justify-content:space-between">
+      <div style="display:flex;align-items:center;gap:8px">
+        <div class="avatar">👑</div>
+        <div>
+          <div class="admin-name" id="sb-admin-name">Master Admin</div>
+          <div class="admin-role" id="sb-admin-role">NearCart Owner</div>
+        </div>
+      </div>
+      <button class="btn btn-danger btn-xs" onclick="logoutAdmin()" title="Sign Out">Exit</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     MAIN CONTENT
+══════════════════════════════════════════ -->
+<div id="main">
+  <div class="topbar">
+    <div class="topbar-title" id="page-title">📊 Dashboard</div>
+    <div class="topbar-right">
+      <span class="pill pill-green"><span class="pulse"></span> Live</span>
+      <div class="search-box">
+        <span>🔍</span>
+        <input type="text" placeholder="Quick search…" id="global-search" oninput="globalSearch(this.value)">
+      </div>
+      <button class="btn btn-primary btn-sm" onclick="refreshAll()">↻ Refresh</button>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- ── DASHBOARD ── -->
+    <div class="view active" id="view-dashboard">
+      <div class="stat-grid" id="stat-grid">
+        <!-- filled by JS -->
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">📦 Recent Orders</div>
+            <button class="btn btn-secondary btn-sm" onclick="nav('orders')">View All</button>
+          </div>
+          <div class="card-body" style="padding:0">
+            <table>
+              <thead><tr><th>Order ID</th><th>Customer</th><th>Amount</th><th>Status</th></tr></thead>
+              <tbody id="dash-orders"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">💬 Open Support Chats</div>
+            <button class="btn btn-secondary btn-sm" onclick="nav('chat')">View All</button>
+          </div>
+          <div class="card-body" style="padding:0">
+            <table>
+              <thead><tr><th>Customer</th><th>Issue</th><th>Action</th></tr></thead>
+              <tbody id="dash-chats"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px">
+        <div class="card">
+          <div class="card-head"><div class="card-title">🏬 Dark Store Status</div></div>
+          <div class="card-body" style="padding:0" id="dash-stores"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div class="card-title">⚠️ Low Stock Alerts</div></div>
+          <div class="card-body" style="padding:0">
+            <table>
+              <thead><tr><th>Product</th><th>Stock</th><th>Action</th></tr></thead>
+              <tbody id="dash-lowstock"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── COMMISSIONS & PAYOUTS ── -->
+    <div class="view" id="view-ledger">
+      <div class="stat-grid" id="ledger-summary"></div>
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">💰 Commission & Store Payout Ledger</div>
+          <div class="sec-actions">
+            <select id="ledger-filter" onchange="renderLedger()" class="btn btn-secondary btn-sm" style="padding:5px 10px">
+              <option value="">All Entries</option>
+              <option value="online_split">Online Split</option>
+              <option value="cod_due">COD Due from Store</option>
+            </select>
+          </div>
+        </div>
+        <table>
+          <thead><tr><th>Order</th><th>Store</th><th>Method</th><th>Order Total</th><th>Platform Earning</th><th>Store Payout</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody id="ledger-table"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ── ORDERS ── -->
+    <div class="view" id="view-orders">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">📦 All Orders</div>
+          <div class="sec-actions">
+            <select id="order-filter-status" onchange="renderOrders()" class="btn btn-secondary btn-sm" style="padding:5px 10px">
+              <option value="">All Status</option>
+              <option>Order Confirmed</option><option>Store Packing</option>
+              <option>Out for Delivery</option><option>Delivered</option><option>Cancelled</option>
+            </select>
+          </div>
+        </div>
+        <table>
+          <thead><tr><th>Order ID</th><th>Customer</th><th>Items</th><th>Total</th><th>Payment</th><th>Store</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody id="orders-table"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ── CUSTOMER SUPPORT / CHAT ── -->
+    <div class="view" id="view-chat">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">💬 Support Inbox</div>
+            <div class="sec-actions">
+              <select id="chat-filter" onchange="renderChats()" class="btn btn-secondary btn-sm" style="padding:5px 10px">
+                <option value="">All</option><option value="open">Open</option><option value="resolved">Resolved</option>
+              </select>
+            </div>
+          </div>
+          <div style="padding:0" id="chat-list"></div>
+        </div>
+        <div class="card" id="chat-detail-card">
+          <div class="card-head"><div class="card-title">💬 Chat Detail</div></div>
+          <div class="card-body" id="chat-detail">
+            <div class="empty-state"><div class="ei">💬</div><p>Select a chat to reply</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── PRODUCTS ── -->
+    <div class="view" id="view-products">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">🛒 Products & Pricing</div>
+          <div class="sec-actions">
+            <select id="prod-filter-cat" onchange="renderProducts()" class="btn btn-secondary btn-sm" style="padding:5px 10px">
+              <option value="">All Categories</option>
+              <option>Dairy</option><option>Snacks</option><option>Cleaners</option>
+              <option>Instant Food</option><option>Pantry</option><option>Pharma</option><option>Drinks</option>
+            </select>
+            <button class="btn btn-primary btn-sm" onclick="openModal('modal-add-product')">+ Add Product</button>
+          </div>
+        </div>
+        <table>
+          <thead><tr><th>Product</th><th>Category</th><th>Price / MRP</th><th>Discount</th><th>Stock</th><th>Store</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody id="products-table"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ── STORES ── -->
+    <div class="view" id="view-stores">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">🏬 Dark Store Network</div>
+          <button class="btn btn-primary btn-sm" onclick="openModal('modal-add-store')">+ Add Store</button>
+        </div>
+        <div class="card-body" id="stores-list"></div>
+      </div>
+    </div>
+
+    <!-- ── USERS ── -->
+    <div class="view" id="view-users">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">👥 Customer Accounts</div>
+          <div class="sec-actions">
+            <select id="user-filter" onchange="renderUsers()" class="btn btn-secondary btn-sm" style="padding:5px 10px">
+              <option value="">All Users</option><option value="active">Active</option><option value="suspended">Suspended</option>
+            </select>
+          </div>
+        </div>
+        <table>
+          <thead><tr><th>Customer</th><th>Contact</th><th>Type</th><th>Orders</th><th>Total Spend</th><th>Joined</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody id="users-table"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ── PARENTAL CONTROLS ── -->
+    <div class="view" id="view-parental">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+        <div class="card">
+          <div class="card-head"><div class="card-title">🔒 Parental & Master Controls</div></div>
+          <div class="card-body">
+            <div class="card-body" style="padding-top:0;padding-bottom:0">
+              <p style="font-size:12px;color:var(--muted);margin-bottom:16px;line-height:1.6">These are <strong>master-level controls</strong> that only you (the platform owner) can access. When you resell NearCart to a store owner, they will NOT see these options.</p>
+            </div>
+
+            <div class="pc-rule">
+              <div>
+                <div class="pc-rule-title">🛒 Allow New Orders</div>
+                <div class="pc-rule-sub">When OFF, customers cannot place new orders on the platform</div>
+              </div>
+              <label class="toggle"><input type="checkbox" id="ctrl-orders" checked onchange="saveControl('orders',this.checked)"><span class="toggle-slider"></span></label>
+            </div>
+            <div class="pc-rule">
+              <div>
+                <div class="pc-rule-title">💳 Cash on Delivery Available</div>
+                <div class="pc-rule-sub">Enable or disable COD as a payment option</div>
+              </div>
+              <label class="toggle"><input type="checkbox" id="ctrl-cod" checked onchange="saveControl('cod',this.checked)"><span class="toggle-slider"></span></label>
+            </div>
+            <div class="pc-rule">
+              <div>
+                <div class="pc-rule-title">🆕 New User Registrations</div>
+                <div class="pc-rule-sub">When OFF, new customers cannot register accounts</div>
+              </div>
+              <label class="toggle"><input type="checkbox" id="ctrl-registration" checked onchange="saveControl('registration',this.checked)"><span class="toggle-slider"></span></label>
+            </div>
+            <div class="pc-rule">
+              <div>
+                <div class="pc-rule-title">📢 Promotional Banners Visible</div>
+                <div class="pc-rule-sub">Show or hide promotional banners on the customer app</div>
+              </div>
+              <label class="toggle"><input type="checkbox" id="ctrl-banners" checked onchange="saveControl('banners',this.checked)"><span class="toggle-slider"></span></label>
+            </div>
+            <div class="pc-rule">
+              <div>
+                <div class="pc-rule-title">⭐ Customer Reviews Visible</div>
+                <div class="pc-rule-sub">Show product ratings on the customer app</div>
+              </div>
+              <label class="toggle"><input type="checkbox" id="ctrl-reviews" checked onchange="saveControl('reviews',this.checked)"><span class="toggle-slider"></span></label>
+            </div>
+            <div class="pc-rule">
+              <div>
+                <div class="pc-rule-title">🔒 Maintenance Mode</div>
+                <div class="pc-rule-sub">Shows a "We'll be back soon" page to all customers</div>
+              </div>
+              <label class="toggle"><input type="checkbox" id="ctrl-maintenance" onchange="saveControl('maintenance',this.checked)"><span class="toggle-slider"></span></label>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="card" style="margin-bottom:16px">
+            <div class="card-head"><div class="card-title">🏪 Store Owner Permissions</div></div>
+            <div class="card-body">
+              <p style="font-size:12px;color:var(--muted);margin-bottom:16px;line-height:1.6">Control what a store manager (the person you sell to) can and cannot do in the system.</p>
+              <div class="pc-rule">
+                <div>
+                  <div class="pc-rule-title">Can Add/Edit Products</div>
+                  <div class="pc-rule-sub">Store owner can manage their own product catalog</div>
+                </div>
+                <label class="toggle"><input type="checkbox" id="perm-products" checked onchange="savePerm('products',this.checked)"><span class="toggle-slider"></span></label>
+              </div>
+              <div class="pc-rule">
+                <div>
+                  <div class="pc-rule-title">Can View Customer Details</div>
+                  <div class="pc-rule-sub">Store owner can view customer names and addresses</div>
+                </div>
+                <label class="toggle"><input type="checkbox" id="perm-customers" checked onchange="savePerm('customers',this.checked)"><span class="toggle-slider"></span></label>
+              </div>
+              <div class="pc-rule">
+                <div>
+                  <div class="pc-rule-title">Can Reply to Support Chats</div>
+                  <div class="pc-rule-sub">Store owner can respond to customer queries</div>
+                </div>
+                <label class="toggle"><input type="checkbox" id="perm-chat" checked onchange="savePerm('chat',this.checked)"><span class="toggle-slider"></span></label>
+              </div>
+              <div class="pc-rule">
+                <div>
+                  <div class="pc-rule-title">Can Access Revenue Reports</div>
+                  <div class="pc-rule-sub">Store owner can view their store's revenue stats</div>
+                </div>
+                <label class="toggle"><input type="checkbox" id="perm-revenue" onchange="savePerm('revenue',this.checked)"><span class="toggle-slider"></span></label>
+              </div>
+              <div class="pc-rule">
+                <div>
+                  <div class="pc-rule-title">Can Suspend Customer Accounts</div>
+                  <div class="pc-rule-sub">Store owner can block problematic customers</div>
+                </div>
+                <label class="toggle"><input type="checkbox" id="perm-suspend" onchange="savePerm('suspend',this.checked)"><span class="toggle-slider"></span></label>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head"><div class="card-title">🔑 Platform Access Keys</div></div>
+            <div class="card-body">
+              <div class="form-group" style="margin-bottom:12px">
+                <label>Admin Secret Key (Keep Private)</label>
+                <div style="display:flex;gap:8px">
+                  <input type="password" id="admin-key-field" value="nearcart-master-2024" readonly>
+                  <button class="btn btn-secondary btn-sm" onclick="toggleAdminKey()">👁</button>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Store Manager Portal Link (Share with store owners)</label>
+                <div style="display:flex;gap:8px">
+                  <input type="text" value="http://localhost:4000/admin?role=store_manager" readonly id="store-link">
+                  <button class="btn btn-blue btn-sm" onclick="copyStoreLink()">📋 Copy</button>
+                </div>
+              </div>
+              <p style="font-size:11px;color:var(--muted);margin-top:10px;line-height:1.5">⚠️ The Admin Secret Key gives full platform access. Only share the Store Manager link with store owners — it has limited permissions based on your settings above.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── SETTINGS ── -->
+    <div class="view" id="view-settings">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+        <div class="card">
+          <div class="card-head"><div class="card-title">⚙️ Platform Settings</div></div>
+          <div class="card-body">
+            <div class="form-row one">
+              <div class="form-group">
+                <label>Platform Name</label>
+                <input type="text" id="set-name" value="NearCart">
+              </div>
+            </div>
+            <div class="form-row one">
+              <div class="form-group">
+                <label>Delivery SLA (minutes)</label>
+                <input type="number" id="set-sla" value="10">
+              </div>
+            </div>
+            <div class="form-row one">
+              <div class="form-group">
+                <label>Min Order Value (₹)</label>
+                <input type="number" id="set-minorder" value="49">
+              </div>
+            </div>
+            <div class="form-row one">
+              <div class="form-group">
+                <label>Free Delivery Above (₹)</label>
+                <input type="number" id="set-freedel" value="199">
+              </div>
+            </div>
+            <div class="form-row one">
+              <div class="form-group">
+                <label>Support Phone Number</label>
+                <input type="text" id="set-phone" value="1800-NEAR-CART">
+              </div>
+            </div>
+            <div class="form-row one">
+              <div class="form-group">
+                <label>Support Email</label>
+                <input type="email" id="set-email" value="support@nearcart.in">
+              </div>
+            </div>
+            <button class="btn btn-primary" onclick="saveSettings()">💾 Save Settings</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div class="card-title">🏪 Business Info</div></div>
+          <div class="card-body">
+            <div class="form-row one">
+              <div class="form-group">
+                <label>Company / Brand Name</label>
+                <input type="text" id="biz-company" value="NearCart Delivery Pvt Ltd">
+              </div>
+            </div>
+            <div class="form-row one">
+              <div class="form-group">
+                <label>GSTIN</label>
+                <input type="text" id="biz-gst" value="29AABCN1234F1Z5">
+              </div>
+            </div>
+            <div class="form-row one">
+              <div class="form-group">
+                <label>Registered Address</label>
+                <textarea id="biz-address">12th Main, 100ft Road, Indiranagar, Bengaluru – 560038</textarea>
+              </div>
+            </div>
+            <div class="form-row one">
+              <div class="form-group">
+                <label>UPI Merchant ID (for payments)</label>
+                <input type="text" id="biz-upi" value="nearcart@upi">
+              </div>
+            </div>
+            <button class="btn btn-primary" onclick="saveSettings()">💾 Save Business Info</button>
+          </div>
+        </div>
+      </div>
+      <div class="card" style="margin-top:16px">
+        <div class="card-head"><div class="card-title">📢 System Notice (shown to customers)</div></div>
+        <div class="card-body">
+          <div class="form-row one">
+            <div class="form-group">
+              <label>Notice Banner Text (leave blank to hide)</label>
+              <textarea id="set-notice" placeholder="e.g. Free delivery on orders above ₹199 today!"></textarea>
+            </div>
+          </div>
+          <button class="btn btn-primary" onclick="saveSettings()">💾 Publish Notice</button>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- .content -->
+</div><!-- #main -->
+
+<!-- ══════════════════════════════════════════
+     MODALS
+══════════════════════════════════════════ -->
+
+<!-- Add Product Modal -->
+<div class="modal-overlay" id="modal-add-product">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title">➕ Add New Product</div>
+      <button class="modal-close" onclick="closeModal('modal-add-product')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Product Name *</label>
+          <input type="text" id="p-name" placeholder="e.g. Amul Butter 100g">
+        </div>
+        <div class="form-group">
+          <label>Brand</label>
+          <input type="text" id="p-brand" placeholder="e.g. Amul">
+        </div>
+      </div>
+      <div class="form-row three">
+        <div class="form-group">
+          <label>Category *</label>
+          <select id="p-category">
+            <option>Dairy</option><option>Snacks</option><option>Cleaners</option>
+            <option>Instant Food</option><option>Pantry</option><option>Pharma</option>
+            <option>Drinks</option><option>Pets</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Selling Price (₹) *</label>
+          <input type="number" id="p-price" placeholder="99">
+        </div>
+        <div class="form-group">
+          <label>MRP (₹)</label>
+          <input type="number" id="p-mrp" placeholder="109">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Unit / Size</label>
+          <input type="text" id="p-unit" placeholder="e.g. 500g, 1L, 12 pcs">
+        </div>
+        <div class="form-group">
+          <label>Initial Stock (qty)</label>
+          <input type="number" id="p-stock" placeholder="50">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Store</label>
+          <select id="p-store"></select>
+        </div>
+        <div class="form-group">
+          <label>Emoji Icon</label>
+          <input type="text" id="p-image" placeholder="🧴" maxlength="2">
+        </div>
+      </div>
+      <div class="form-row one">
+        <div class="form-group" style="flex-direction:row;align-items:center;gap:10px;padding:10px 0">
+          <label class="toggle"><input type="checkbox" id="p-bestseller"><span class="toggle-slider"></span></label>
+          <div><div style="font-weight:600;font-size:13px">Mark as Bestseller 🔥</div><div style="font-size:11px;color:var(--muted)">Shows a bestseller badge on the customer app</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-add-product')">Cancel</button>
+      <button class="btn btn-primary" onclick="addProduct()">✅ Add Product</button>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Product Modal -->
+<div class="modal-overlay" id="modal-edit-product">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title">✏️ Edit Product</div>
+      <button class="modal-close" onclick="closeModal('modal-edit-product')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="ep-id">
+      <div class="form-row">
+        <div class="form-group"><label>Product Name</label><input type="text" id="ep-name"></div>
+        <div class="form-group"><label>Brand</label><input type="text" id="ep-brand"></div>
+      </div>
+      <div class="form-row three">
+        <div class="form-group"><label>Category</label>
+          <select id="ep-category"><option>Dairy</option><option>Snacks</option><option>Cleaners</option><option>Instant Food</option><option>Pantry</option><option>Pharma</option><option>Drinks</option><option>Pets</option></select>
+        </div>
+        <div class="form-group"><label>Selling Price (₹)</label><input type="number" id="ep-price"></div>
+        <div class="form-group"><label>MRP (₹)</label><input type="number" id="ep-mrp"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Unit / Size</label><input type="text" id="ep-unit"></div>
+        <div class="form-group"><label>Stock (qty)</label><input type="number" id="ep-stock"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-edit-product')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveEditProduct()">💾 Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Store Modal -->
+<div class="modal-overlay" id="modal-add-store">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title">🏬 Add New Dark Store</div>
+      <button class="modal-close" onclick="closeModal('modal-add-store')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group"><label>Store Name *</label><input type="text" id="s-name" placeholder="Whitefield Hub #401"></div>
+        <div class="form-group"><label>Manager Name *</label><input type="text" id="s-manager" placeholder="Suresh Kumar"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>City</label><input type="text" id="s-city" placeholder="Bengaluru"></div>
+        <div class="form-group"><label>Area</label><input type="text" id="s-area" placeholder="Whitefield"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Manager Phone</label><input type="text" id="s-phone" placeholder="+91 98451 00401"></div>
+        <div class="form-group"><label>SLA (minutes)</label><input type="number" id="s-sla" value="10"></div>
+      </div>
+      <div class="form-row one">
+        <div class="form-group"><label>Full Address</label><textarea id="s-address" placeholder="27th Main, Whitefield, Bengaluru – 560066"></textarea></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-add-store')">Cancel</button>
+      <button class="btn btn-primary" onclick="addStore()">✅ Add Store</button>
+    </div>
+  </div>
+</div>
+
+<!-- View User Modal -->
+<div class="modal-overlay" id="modal-user-detail">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title">👤 Customer Details</div>
+      <button class="modal-close" onclick="closeModal('modal-user-detail')">✕</button>
+    </div>
+    <div class="modal-body" id="user-detail-body"></div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-user-detail')">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Order Detail Modal -->
+<div class="modal-overlay" id="modal-order-detail">
+  <div class="modal" style="width:640px">
+    <div class="modal-head">
+      <div class="modal-title">📦 Order Details</div>
+      <button class="modal-close" onclick="closeModal('modal-order-detail')">✕</button>
+    </div>
+    <div class="modal-body" id="order-detail-body"></div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-order-detail')">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast container -->
+<div id="toast"></div>
+
+<!-- ══════════════════════════════════════════
+     JAVASCRIPT
+══════════════════════════════════════════ -->
+<script>
+const API = '';  // same origin
+
+// ── local data mirrors (populated from API)
+let _orders=[], _products=[], _users=[], _stores=[], _chats=[], _ledger=[];
+let _activeChatId = null;
+let _loginRole = 'super_admin';
+
+function getToken(){ return localStorage.getItem('nc_admin_token') || ''; }
+function getAdminUser(){ try{ return JSON.parse(localStorage.getItem('nc_admin_user') || 'null'); }catch(e){ return null; } }
+
+function toggleLoginRole(role){
+  _loginRole = role;
+  document.getElementById('login-admin-fields').style.display = role==='super_admin' ? 'block' : 'none';
+  document.getElementById('login-owner-fields').style.display = role==='store_owner' ? 'block' : 'none';
+  document.getElementById('role-btn-admin').className = role==='super_admin' ? 'btn btn-primary' : 'btn btn-secondary';
+  document.getElementById('role-btn-owner').className = role==='store_owner' ? 'btn btn-primary' : 'btn btn-secondary';
+}
+
+function showLoginOverlay(){
+  document.getElementById('login-overlay').style.display = 'flex';
+}
+
+function applyAuthUI(user){
+  if(!user) return;
+  document.getElementById('sb-admin-name').textContent = user.name || 'Admin';
+  document.getElementById('sb-admin-role').textContent = user.role === 'store_owner' ? (user.storeName || user.storeId) : 'Platform Owner';
+  document.querySelectorAll('.sb-item').forEach(el => {
+    const oc = el.getAttribute('onclick') || '';
+    if(user.role === 'store_owner' && (oc.includes("'parental'") || oc.includes("'stores'"))){
+      el.style.display = 'none';
+    } else {
+      el.style.display = 'flex';
+    }
+  });
+}
+
+async function doLogin(){
+  const errEl = document.getElementById('login-error');
+  errEl.style.display = 'none';
+  const body = _loginRole === 'store_owner'
+    ? { role: 'store_owner', storeId: document.getElementById('login-store-id').value.trim(), pin: document.getElementById('login-pin').value.trim() }
+    : { role: 'super_admin', secret: document.getElementById('login-secret').value };
+  try{
+    const r = await fetch(API + '/api/auth/login', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body) });
+    const data = await r.json();
+    if(!r.ok || !data.token){
+      errEl.textContent = data.error || 'Login failed';
+      errEl.style.display = 'block';
+      return;
+    }
+    localStorage.setItem('nc_admin_token', data.token);
+    localStorage.setItem('nc_admin_user', JSON.stringify(data.user));
+    document.getElementById('login-overlay').style.display = 'none';
+    applyAuthUI(data.user);
+    await refreshAll(true);
+    nav('dashboard');
+    toast(`Welcome, ${data.user.name}!`, 'success');
+  }catch(e){
+    errEl.textContent = 'Cannot reach backend server';
+    errEl.style.display = 'block';
+  }
+}
+
+function logoutAdmin(){
+  localStorage.removeItem('nc_admin_token');
+  localStorage.removeItem('nc_admin_user');
+  showLoginOverlay();
+}
+
+// ── Navigation
+function nav(page) {
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.querySelectorAll('.sb-item').forEach(i=>i.classList.remove('active'));
+  document.getElementById('view-'+page).classList.add('active');
+  document.querySelectorAll('.sb-item').forEach(i=>{
+    if(i.getAttribute('onclick')&&i.getAttribute('onclick').includes("'"+page+"'"))
+      i.classList.add('active');
+  });
+  const titles={dashboard:'📊 Dashboard',orders:'📦 All Orders',ledger:'💰 Commissions & Payouts',chat:'💬 Customer Support',products:'🛒 Products & Pricing',stores:'🏬 Dark Stores',users:'👥 Customer Accounts',parental:'🔒 Parental Controls',settings:'⚙️ Settings'};
+  document.getElementById('page-title').textContent=titles[page]||page;
+  if(page==='dashboard') renderDashboard();
+  if(page==='orders') renderOrders();
+  if(page==='ledger') renderLedger();
+  if(page==='products') renderProducts();
+  if(page==='stores') renderStores();
+  if(page==='users') renderUsers();
+  if(page==='chat') renderChats();
+  refreshAll(true);
+}
+
+// ── Fetch helpers
+async function apiFetch(path,opts={}){
+  try{
+    const token = getToken();
+    const headers = { ...(opts.headers || {}), ...(token ? { Authorization: 'Bearer ' + token } : {}) };
+    const r = await fetch(API+path, { ...opts, headers });
+    if(r.status === 401){
+      showLoginOverlay();
+      return null;
+    }
+    return await r.json();
+  }
+  catch(e){return null;}
+}
+
+async function refreshAll(silent = false){
+  const [ord,pro,usr,sto,cht,stats,ctrls,ldg]=await Promise.all([
+    apiFetch('/api/orders'),
+    apiFetch('/api/products'),
+    apiFetch('/api/users'),
+    apiFetch('/api/stores'),
+    apiFetch('/api/chat'),
+    apiFetch('/api/admin/stats'),
+    apiFetch('/api/controls'),
+    apiFetch('/api/ledger'),
+  ]);
+  _orders=ord||_orders;
+  _products=pro||_products;
+  _users=usr||_users;
+  _stores=sto||_stores;
+  _chats=cht||_chats;
+  _ledger=ldg||_ledger;
+  if(ctrls){
+    Object.assign(controls, ctrls);
+    const co=document.getElementById('ctrl-orders'); if(co) co.checked=ctrls.orders!==false;
+    const cc=document.getElementById('ctrl-cod'); if(cc) cc.checked=ctrls.cod!==false;
+    const cr=document.getElementById('ctrl-registration'); if(cr) cr.checked=ctrls.registration!==false;
+  }
+  if(stats){
+    renderStatGrid(stats);
+    // update chat badge
+    document.getElementById('chat-badge').textContent=stats.openSupportChats||0;
+  }
+  // fill store selector in product modal
+  const sel=document.getElementById('p-store');
+  if(sel) sel.innerHTML=_stores.map(s=>`<option value="${s.id}">${s.name}</option>`).join('');
+  renderDashboard();
+  renderOrders();
+  renderLedger();
+  renderChats();
+  renderProducts();
+  renderStores();
+  renderUsers();
+  if(_activeChatId && document.getElementById('view-chat').classList.contains('active')){
+    openChat(_activeChatId);
+  }
+  if(!silent) toast('Data refreshed','success');
+}
+
+// ── Toast
+function toast(msg,type='info'){
+  const t=document.getElementById('toast');
+  const el=document.createElement('div');
+  el.className=`toast-item ${type}`;
+  el.innerHTML=(type==='success'?'✅ ':type==='error'?'❌ ':'ℹ️ ')+msg;
+  t.appendChild(el);
+  setTimeout(()=>el.remove(),3500);
+}
+
+// ── Modals
+function openModal(id){document.getElementById(id).classList.add('open')}
+function closeModal(id){document.getElementById(id).classList.remove('open')}
+
+// ── Status badge helper
+function statusBadge(s){
+  const m={
+    'Delivered':'badge-green',
+    'Order Confirmed':'badge-blue',
+    'Store Packing':'badge-yellow',
+    'Items Packed at Dark Store':'badge-yellow',
+    'Delivery Partner Assigned':'badge-purple',
+    'Out for Delivery':'badge-orange',
+    'Cancelled':'badge-red',
+    'open':'badge-orange',
+    'resolved':'badge-green',
+    'active':'badge-green',
+    'suspended':'badge-red'
+  };
+  return `<span class="badge ${m[s]||'badge-gray'}">${s}</span>`;
+}
+
+// ── Date helper
+function fmtDate(ts){
+  const d=new Date(ts);
+  return d.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
+}
+
+// ── STAT GRID
+function renderStatGrid(s){
+  document.getElementById('stat-grid').innerHTML=`
+    <div class="stat-card"><div class="stat-val" style="color:#34D399">₹${(s.totalRevenue||0).toLocaleString('en-IN')}</div><div class="stat-lbl">Total Revenue</div><div class="stat-trend up">↑ All time</div></div>
+    <div class="stat-card"><div class="stat-val" style="color:#38BDF8">${s.totalOrders||0}</div><div class="stat-lbl">Total Orders</div></div>
+    <div class="stat-card"><div class="stat-val" style="color:#C084FC">${s.totalUsers||0}</div><div class="stat-lbl">Customers</div></div>
+    <div class="stat-card"><div class="stat-val" style="color:#FB923C">${s.totalProducts||0}</div><div class="stat-lbl">Products in Catalog</div></div>
+    <div class="stat-card"><div class="stat-val" style="color:#34D399">${s.activeStores||0}<span style="font-size:14px;color:var(--muted)">/${s.totalStores||0}</span></div><div class="stat-lbl">Active Stores</div></div>
+    <div class="stat-card"><div class="stat-val" style="color:#F87171">${s.openSupportChats||0}</div><div class="stat-lbl">Open Support Chats</div></div>
+  `;
+}
+
+// ── DASHBOARD
+function renderDashboard(){
+  // recent orders
+  const tbody=document.getElementById('dash-orders');
+  tbody.innerHTML=_orders.slice(0,5).map(o=>`
+    <tr>
+      <td><span style="font-family:monospace;color:var(--blue);font-weight:700">${o.id}</span></td>
+      <td>${o.userName||'-'}</td>
+      <td><strong>₹${o.total}</strong></td>
+      <td>${statusBadge(o.status)}</td>
+    </tr>`).join('') || '<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:20px">No orders yet</td></tr>';
+
+  // open chats
+  const ctbody=document.getElementById('dash-chats');
+  ctbody.innerHTML=_chats.filter(c=>c.status==='open').slice(0,4).map(c=>`
+    <tr>
+      <td>${c.userName}</td>
+      <td style="max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px">${c.message}</td>
+      <td><button class="btn btn-blue btn-xs" onclick="nav('chat');openChat('${c.id}')">Reply</button></td>
+    </tr>`).join('') || '<tr><td colspan="3" style="text-align:center;color:var(--muted);padding:20px">✅ All chats resolved</td></tr>';
+
+  // stores
+  document.getElementById('dash-stores').innerHTML=_stores.map(s=>`
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--border)">
+      <div>
+        <div style="font-weight:600;font-size:13px">${s.name}</div>
+        <div style="font-size:11px;color:var(--muted)">${s.area} · ${s.riders} riders · SLA ${s.sla}m</div>
+      </div>
+      ${s.active?'<span class="badge badge-green">Active</span>':'<span class="badge badge-red">Offline</span>'}
+    </div>`).join('');
+
+  // low stock
+  const lowStock=_products.filter(p=>p.stock<20).slice(0,5);
+  document.getElementById('dash-lowstock').innerHTML=lowStock.map(p=>`
+    <tr>
+      <td>${p.image||'📦'} ${p.name}</td>
+      <td><span class="${p.stock<5?'badge badge-red':'badge badge-yellow'}">${p.stock} left</span></td>
+      <td><button class="btn btn-secondary btn-xs" onclick="nav('products')">Restock</button></td>
+    </tr>`).join('') || '<tr><td colspan="3" style="text-align:center;color:var(--muted);padding:20px">✅ All stock healthy</td></tr>';
+}
+
+// ── ORDERS
+function renderOrders(){
+  const filter=document.getElementById('order-filter-status').value;
+  const data=filter?_orders.filter(o=>o.status===filter):_orders;
+  document.getElementById('orders-table').innerHTML=data.map(o=>`
+    <tr>
+      <td><span style="font-family:monospace;color:var(--blue);font-weight:700">${o.id}</span></td>
+      <td>${o.userName||'Guest'}</td>
+      <td style="font-size:12px">${o.items.slice(0,2).map(i=>i.name).join(', ')}${o.items.length>2?` +${o.items.length-2} more`:''}</td>
+      <td><strong>₹${o.total}</strong></td>
+      <td style="font-size:12px">${o.paymentMethod||'COD'}</td>
+      <td style="font-size:12px">${o.storeId||'HUB-104'}</td>
+      <td>${statusBadge(o.status)}</td>
+      <td><button class="btn btn-secondary btn-xs" onclick="viewOrder('${o.id}')">View</button></td>
+    </tr>`).join('') || '<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:30px">No orders found</td></tr>';
+}
+
+function viewOrder(id){
+  const o=_orders.find(x=>x.id===id);
+  if(!o)return;
+  document.getElementById('order-detail-body').innerHTML=`
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px">
+      <div><div style="font-size:11px;color:var(--muted)">Order ID</div><div style="font-weight:800;color:var(--blue);font-family:monospace">${o.id}</div></div>
+      <div><div style="font-size:11px;color:var(--muted)">Status</div>${statusBadge(o.status)}</div>
+      <div><div style="font-size:11px;color:var(--muted)">Customer</div><div style="font-weight:600">${o.userName||'Guest'}</div></div>
+      <div><div style="font-size:11px;color:var(--muted)">Payment</div><div style="font-weight:600">${o.paymentMethod||'COD'}</div></div>
+      <div><div style="font-size:11px;color:var(--muted)">Date</div><div>${fmtDate(o.timestamp)}</div></div>
+      <div><div style="font-size:11px;color:var(--muted)">Rider</div><div>${o.rider?.name||'-'}</div></div>
+    </div>
+    <div style="font-size:11px;color:var(--muted);margin-bottom:6px">Delivery Address</div>
+    <div style="background:var(--surface2);border-radius:8px;padding:10px 12px;font-size:13px;margin-bottom:14px">${o.addressLabel ? `<strong>${o.addressLabel}:</strong> ` : ''}${o.address||'-'}</div>
+    ${o.instructions && o.instructions.length ? `<div style="font-size:11px;color:var(--muted);margin-bottom:6px">Delivery Instructions</div><div style="background:var(--surface2);border-radius:8px;padding:8px 12px;font-size:12px;margin-bottom:14px">${o.instructions.join(' · ')}</div>` : ''}
+    <div style="font-size:11px;color:var(--muted);margin-bottom:6px">Items Ordered</div>
+    <div style="background:var(--surface2);border-radius:8px;overflow:hidden;margin-bottom:14px">
+      <table style="margin:0">
+        <thead><tr><th>Item</th><th>Qty</th><th>Price</th></tr></thead>
+        <tbody>${o.items.map(i=>`<tr><td>${i.name}</td><td>${i.qty}</td><td>₹${i.price}</td></tr>`).join('')}</tbody>
+      </table>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted);margin-bottom:6px">
+      <span>Items: ₹${o.itemsTotal||o.total} · Delivery: ₹${o.deliveryFee||0} · Handling: ₹${o.handlingFee||0}${o.tip?` · Tip: ₹${o.tip}`:''}${o.discount?` · Discount: -₹${o.discount}`:''}</span>
+      <span style="font-size:16px;font-weight:800;color:var(--green)">Total: ₹${o.total}</span>
+    </div>
+    <div style="margin-top:14px">
+      <div style="font-size:11px;color:var(--muted);margin-bottom:6px">Update Status</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        ${['Order Confirmed','Store Packing','Out for Delivery','Delivered','Cancelled'].map(s=>`
+          <button class="btn btn-secondary btn-sm ${o.status===s?'active':''}" onclick="updateOrderStatus('${o.id}','${s}')">${s}</button>`).join('')}
+      </div>
+    </div>`;
+  openModal('modal-order-detail');
+}
+
+async function updateOrderStatus(id,status){
+  await apiFetch(`/api/orders/${id}/status`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({status})});
+  const o=_orders.find(x=>x.id===id);
+  if(o){o.status=status;}
+  closeModal('modal-order-detail');
+  renderOrders();
+  toast(`Order ${id} status updated to "${status}"`, 'success');
+}
+
+// ── PRODUCTS
+function renderProducts(){
+  const cat=document.getElementById('prod-filter-cat').value;
+  const data=cat?_products.filter(p=>p.category===cat):_products;
+  document.getElementById('products-table').innerHTML=data.map(p=>`
+    <tr>
+      <td><span style="margin-right:6px">${p.image||'📦'}</span><strong>${p.name}</strong><div style="font-size:11px;color:var(--muted)">${p.brand||''} · ${p.unit||''}</div></td>
+      <td>${p.category}</td>
+      <td>₹${p.price} <span style="font-size:11px;color:var(--muted);text-decoration:line-through">₹${p.mrp||p.price}</span></td>
+      <td>${p.discount?`<span class="badge badge-green">${p.discount}% OFF</span>`:'<span class="badge badge-gray">No offer</span>'}</td>
+      <td><span class="${p.stock<5?'badge badge-red':p.stock<20?'badge badge-yellow':'badge badge-green'}">${p.stock}</span></td>
+      <td style="font-size:12px">${p.storeId||'HUB-104'}</td>
+      <td>
+        ${p.active?'<span class="badge badge-green">Active</span>':'<span class="badge badge-gray">Hidden</span>'}
+        ${p.bestseller?'<span class="badge badge-orange" style="margin-left:4px">🔥 Top</span>':''}
+      </td>
+      <td style="display:flex;gap:5px;flex-wrap:wrap;padding:10px">
+        <button class="btn btn-secondary btn-xs" onclick="openEditProduct('${p.id}')">✏️ Edit</button>
+        <button class="btn btn-danger btn-xs" onclick="deleteProduct('${p.id}')">🗑</button>
+      </td>
+    </tr>`).join('') || '<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:30px">No products found</td></tr>';
+}
+
+function openEditProduct(id){
+  const p=_products.find(x=>x.id===id);
+  if(!p)return;
+  document.getElementById('ep-id').value=p.id;
+  document.getElementById('ep-name').value=p.name;
+  document.getElementById('ep-brand').value=p.brand||'';
+  document.getElementById('ep-category').value=p.category;
+  document.getElementById('ep-price').value=p.price;
+  document.getElementById('ep-mrp').value=p.mrp||p.price;
+  document.getElementById('ep-unit').value=p.unit||'';
+  document.getElementById('ep-stock').value=p.stock||0;
+  openModal('modal-edit-product');
+}
+
+async function saveEditProduct(){
+  const id=document.getElementById('ep-id').value;
+  const body={
+    name:document.getElementById('ep-name').value,
+    brand:document.getElementById('ep-brand').value,
+    category:document.getElementById('ep-category').value,
+    price:+document.getElementById('ep-price').value,
+    mrp:+document.getElementById('ep-mrp').value,
+    unit:document.getElementById('ep-unit').value,
+    stock:+document.getElementById('ep-stock').value,
+  };
+  body.discount=body.mrp>body.price?Math.round((body.mrp-body.price)/body.mrp*100):0;
+  const res=await apiFetch(`/api/products/${id}`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  if(res&&res.success){
+    const idx=_products.findIndex(p=>p.id===id);
+    if(idx>-1)_products[idx]={..._products[idx],...body};
+    renderProducts();
+    closeModal('modal-edit-product');
+    toast('Product updated successfully','success');
+  } else toast('Failed to update product','error');
+}
+
+async function addProduct(){
+  const name=document.getElementById('p-name').value.trim();
+  if(!name){toast('Product name is required','error');return;}
+  const price=+document.getElementById('p-price').value;
+  const mrp=+(document.getElementById('p-mrp').value||price);
+  const body={
+    name,brand:document.getElementById('p-brand').value,
+    category:document.getElementById('p-category').value,
+    price,mrp,discount:mrp>price?Math.round((mrp-price)/mrp*100):0,
+    unit:document.getElementById('p-unit').value,
+    stock:+(document.getElementById('p-stock').value||0),
+    storeId:document.getElementById('p-store').value,
+    image:document.getElementById('p-image').value||'📦',
+    bestseller:document.getElementById('p-bestseller').checked,
+    active:true,
+  };
+  const res=await apiFetch('/api/products',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  if(res&&res.success){
+    _products.push(res.product);
+    renderProducts();
+    closeModal('modal-add-product');
+    toast('Product added successfully 🎉','success');
+    document.getElementById('p-name').value='';
+  } else toast('Failed to add product','error');
+}
+
+async function deleteProduct(id){
+  if(!confirm('Are you sure you want to delete this product?'))return;
+  const res=await apiFetch(`/api/products/${id}`,{method:'DELETE'});
+  if(res&&res.success){
+    _products=_products.filter(p=>p.id!==id);
+    renderProducts();
+    toast('Product removed','info');
+  }
+}
+
+// ── STORES
+function renderStores(){
+  document.getElementById('stores-list').innerHTML=_stores.map(s=>`
+    <div class="store-card">
+      <div class="store-card-head">
+        <div>
+          <div class="store-card-name">${s.name}</div>
+          <div class="store-card-sub">📍 ${s.address}</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px">
+          ${s.active?'<span class="badge badge-green">Active</span>':'<span class="badge badge-red">Offline</span>'}
+          <button class="btn btn-warn btn-sm" onclick="toggleStore('${s.id}',${!s.active})">${s.active?'Deactivate':'Activate'}</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteStore('${s.id}')">🗑</button>
+        </div>
+      </div>
+      <div class="store-meta">
+        <span>👤 ${s.manager}</span>
+        <span>📞 ${s.phone}</span>
+        <span>🛵 ${s.riders} Riders</span>
+        <span>⏱ ${s.sla}-min SLA</span>
+        <span>🏙 ${s.area}, ${s.city}</span>
+      </div>
+    </div>`).join('') || '<div class="empty-state"><div class="ei">🏬</div><p>No stores added yet</p></div>';
+}
+
+async function addStore(){
+  const name=document.getElementById('s-name').value.trim();
+  if(!name){toast('Store name is required','error');return;}
+  const body={name,manager:document.getElementById('s-manager').value,city:document.getElementById('s-city').value,area:document.getElementById('s-area').value,phone:document.getElementById('s-phone').value,sla:+document.getElementById('s-sla').value||10,address:document.getElementById('s-address').value,active:true,riders:0};
+  const res=await apiFetch('/api/stores',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  if(res&&res.success){
+    _stores.push(res.store);
+    renderStores();
+    closeModal('modal-add-store');
+    toast('Store added 🏬','success');
+  } else toast('Failed to add store','error');
+}
+
+async function toggleStore(id,active){
+  const res=await apiFetch(`/api/stores/${id}`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({active})});
+  if(res&&res.success){
+    const s=_stores.find(x=>x.id===id);
+    if(s)s.active=active;
+    renderStores();
+    toast(`Store ${active?'activated':'deactivated'}`,'info');
+  }
+}
+
+async function deleteStore(id){
+  if(!confirm('Delete this store?'))return;
+  const res=await apiFetch(`/api/stores/${id}`,{method:'DELETE'});
+  if(res&&res.success){
+    _stores=_stores.filter(s=>s.id!==id);
+    renderStores();
+    toast('Store removed','info');
+  }
+}
+
+// ── USERS
+function renderUsers(){
+  const filter=document.getElementById('user-filter').value;
+  let data=_users;
+  if(filter==='active')data=_users.filter(u=>!u.suspended);
+  if(filter==='suspended')data=_users.filter(u=>u.suspended);
+  document.getElementById('users-table').innerHTML=data.map(u=>`
+    <tr>
+      <td>
+        <div style="display:flex;align-items:center;gap:10px">
+          <div class="av" style="background:${u.suspended?'#450A0A':'#1E3A5F'};color:${u.suspended?'#F87171':'#38BDF8'}">${u.name.charAt(0)}</div>
+          <div><div style="font-weight:600">${u.name}</div><div style="font-size:11px;color:var(--muted)">${u.id}</div></div>
+        </div>
+      </td>
+      <td><div>${u.email}</div><div style="font-size:11px;color:var(--muted)">${u.phone}</div></td>
+      <td><span class="badge badge-blue">${u.type||'Personal'}</span></td>
+      <td><strong>${u.totalOrders||0}</strong></td>
+      <td><strong style="color:var(--green)">₹${(u.totalSpend||0).toLocaleString('en-IN')}</strong></td>
+      <td style="font-size:12px">${fmtDate(u.joinedDate)}</td>
+      <td>${u.suspended?'<span class="badge badge-red">Suspended</span>':'<span class="badge badge-green">Active</span>'}</td>
+      <td style="display:flex;gap:5px">
+        <button class="btn btn-blue btn-xs" onclick="viewUser('${u.id}')">View</button>
+        <button class="btn ${u.suspended?'btn-primary':'btn-danger'} btn-xs" onclick="toggleSuspend('${u.id}',${!u.suspended})">${u.suspended?'Restore':'Suspend'}</button>
+      </td>
+    </tr>`).join('') || '<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:30px">No users found</td></tr>';
+}
+
+function viewUser(id){
+  const u=_users.find(x=>x.id===id);
+  if(!u)return;
+  const userOrders=_orders.filter(o=>o.userId===id);
+  document.getElementById('user-detail-body').innerHTML=`
+    <div style="display:flex;align-items:center;gap:14px;margin-bottom:16px">
+      <div class="av" style="width:50px;height:50px;font-size:20px;background:#1E3A5F;color:#38BDF8">${u.name.charAt(0)}</div>
+      <div>
+        <div style="font-size:17px;font-weight:800">${u.name}</div>
+        <div style="font-size:12px;color:var(--muted)">${u.id} · ${u.type||'Personal'}</div>
+        ${u.suspended?'<span class="badge badge-red" style="margin-top:4px">Suspended</span>':'<span class="badge badge-green" style="margin-top:4px">Active</span>'}
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px">
+      <div style="background:var(--surface2);border-radius:8px;padding:12px"><div style="font-size:11px;color:var(--muted)">Email</div><div style="font-weight:600">${u.email}</div></div>
+      <div style="background:var(--surface2);border-radius:8px;padding:12px"><div style="font-size:11px;color:var(--muted)">Phone</div><div style="font-weight:600">${u.phone}</div></div>
+      <div style="background:var(--surface2);border-radius:8px;padding:12px"><div style="font-size:11px;color:var(--muted)">Total Orders</div><div style="font-size:20px;font-weight:800;color:var(--blue)">${u.totalOrders||0}</div></div>
+      <div style="background:var(--surface2);border-radius:8px;padding:12px"><div style="font-size:11px;color:var(--muted)">Total Spend</div><div style="font-size:20px;font-weight:800;color:var(--green)">₹${(u.totalSpend||0).toLocaleString('en-IN')}</div></div>
+    </div>
+    <div style="font-size:11px;color:var(--muted);margin-bottom:6px">Delivery Address</div>
+    <div style="background:var(--surface2);border-radius:8px;padding:10px;font-size:13px;margin-bottom:14px">${u.address||'Not set'}</div>
+    <div style="font-size:11px;color:var(--muted);margin-bottom:6px">Recent Orders (${userOrders.length})</div>
+    ${userOrders.length?`<table><thead><tr><th>Order</th><th>Total</th><th>Status</th><th>Date</th></tr></thead><tbody>${userOrders.map(o=>`<tr><td style="font-family:monospace;color:var(--blue)">${o.id}</td><td>₹${o.total}</td><td>${statusBadge(o.status)}</td><td>${fmtDate(o.timestamp)}</td></tr>`).join('')}</tbody></table>`:'<div style="color:var(--muted);font-size:12px">No orders placed yet</div>'}
+    <div style="margin-top:14px;display:flex;gap:8px">
+      <button class="btn ${u.suspended?'btn-primary':'btn-danger'} btn-sm" onclick="toggleSuspend('${u.id}',${!u.suspended});closeModal('modal-user-detail')">${u.suspended?'✅ Restore Account':'⛔ Suspend Account'}</button>
+    </div>`;
+  openModal('modal-user-detail');
+}
+
+async function toggleSuspend(id,suspend){
+  const res=await apiFetch(`/api/users/${id}/suspend`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({suspended:suspend})});
+  if(res&&res.success){
+    const u=_users.find(x=>x.id===id);
+    if(u)u.suspended=suspend;
+    renderUsers();
+    toast(`User account ${suspend?'suspended':'restored'}`,'info');
+  }
+}
+
+// ── CHAT
+function renderChats(){
+  const filter=document.getElementById('chat-filter').value;
+  const data=filter?_chats.filter(c=>c.status===filter):_chats;
+  document.getElementById('chat-list').innerHTML=data.map(c=>`
+    <div onclick="openChat('${c.id}')" style="padding:14px 16px;border-bottom:1px solid var(--border);cursor:pointer;transition:.15s;${_activeChatId===c.id?'background:#1A2744':''}">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start">
+        <div>
+          <div style="font-weight:600;font-size:13px">${c.userName}</div>
+          <div style="font-size:12px;color:var(--muted);margin-top:2px">${c.orderId||'No order'}</div>
+        </div>
+        ${statusBadge(c.status)}
+      </div>
+      <div style="font-size:12px;margin-top:6px;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${c.message}</div>
+      <div style="font-size:10px;color:var(--muted);margin-top:4px">${fmtDate(c.timestamp)}</div>
+    </div>`).join('') || '<div style="padding:30px;text-align:center;color:var(--muted)">✅ No chats found</div>';
+}
+
+function openChat(id){
+  _activeChatId=id;
+  renderChats();
+  const c=_chats.find(x=>x.id===id);
+  if(!c)return;
+  document.getElementById('chat-detail').innerHTML=`
+    <div style="margin-bottom:14px">
+      <div style="font-weight:700;font-size:14px">${c.userName}</div>
+      <div style="font-size:12px;color:var(--muted)">${c.orderId||'No order linked'} · ${statusBadge(c.status)}</div>
+    </div>
+    <div class="chat-thread" id="chat-thread-${c.id}">
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <div>
+          <div style="font-size:10px;color:var(--muted);margin-bottom:4px">Customer</div>
+          <div class="chat-bubble chat-user">${c.message}</div>
+        </div>
+        ${c.agentReply?`<div style="text-align:right"><div style="font-size:10px;color:var(--muted);margin-bottom:4px">Your reply</div><div class="chat-bubble chat-agent" style="margin-left:auto">${c.agentReply}</div></div>`:''}
+      </div>
+    </div>
+    ${c.status==='open'?`
+    <div style="margin-top:12px">
+      <div class="form-group">
+        <label>Your Reply</label>
+        <textarea id="chat-reply-text" rows="3" placeholder="Type your response to ${c.userName}…"></textarea>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+        <button class="btn btn-primary btn-sm" onclick="sendChatReply('${c.id}')">✅ Send & Resolve</button>
+        <button class="btn btn-secondary btn-sm" onclick="quickReply('${c.id}','Your order is on the way! Rider will arrive in 10 minutes.')">⚡ Order on the way</button>
+        <button class="btn btn-secondary btn-sm" onclick="quickReply('${c.id}','We are processing your refund. It will reflect within 60 seconds.')">💰 Refund initiated</button>
+        <button class="btn btn-secondary btn-sm" onclick="quickReply('${c.id}','We sincerely apologize! A replacement will be dispatched immediately.')">🙏 Apology + Replace</button>
+      </div>
+    </div>`:'<div style="margin-top:12px;text-align:center;padding:14px;background:var(--surface2);border-radius:8px;font-size:12px;color:var(--muted)">✅ This chat has been resolved</div>'}`;
+}
+
+function quickReply(id,text){document.getElementById('chat-reply-text').value=text;}
+
+async function sendChatReply(id){
+  const reply=document.getElementById('chat-reply-text').value.trim();
+  if(!reply){toast('Please type a reply','error');return;}
+  const res=await apiFetch(`/api/chat/${id}/reply`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({reply})});
+  if(res&&res.success){
+    const c=_chats.find(x=>x.id===id);
+    if(c){c.agentReply=reply;c.status='resolved';}
+    const badge=document.getElementById('chat-badge');
+    const open=_chats.filter(x=>x.status==='open').length;
+    if(badge)badge.textContent=open;
+    openChat(id);
+    renderChats();
+    toast('Reply sent & chat resolved ✅','success');
+  }
+}
+
+// ── PARENTAL CONTROLS
+const controls={orders:true,cod:true,registration:true};
+async function saveControl(key,val){
+  controls[key]=val;
+  await apiFetch('/api/controls',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({[key]:val})});
+  toast(`Control "${key}" ${val?'enabled':'disabled'}`,'info');
+}
+function savePerm(key,val){toast(`Permission "${key}" ${val?'granted':'revoked'}`,'info');}
+function toggleAdminKey(){const f=document.getElementById('admin-key-field');f.type=f.type==='password'?'text':'password';}
+function copyStoreLink(){navigator.clipboard.writeText(document.getElementById('store-link').value);toast('Store manager link copied! 📋','success');}
+
+// ── SETTINGS
+function saveSettings(){toast('Settings saved successfully 💾','success');}
+
+// ── GLOBAL SEARCH
+function globalSearch(q){
+  q=q.trim().toLowerCase();
+  if(!q)return;
+  const matchedOrders=_orders.filter(o=>o.id.toLowerCase().includes(q)||o.userName?.toLowerCase().includes(q));
+  const matchedUsers=_users.filter(u=>u.name.toLowerCase().includes(q)||u.email.toLowerCase().includes(q));
+  if(matchedOrders.length){nav('orders');toast(`Found ${matchedOrders.length} matching orders`,'info');}
+  else if(matchedUsers.length){nav('users');toast(`Found ${matchedUsers.length} matching users`,'info');}
+}
+
+// ── LEDGER / COMMISSIONS
+function renderLedger(){
+  const filter=document.getElementById('ledger-filter')?.value||'';
+  const data=filter?_ledger.filter(l=>l.paymentType===filter):_ledger;
+  const gross=_ledger.reduce((s,l)=>s+(l.orderTotal||0),0);
+  const earnings=_ledger.reduce((s,l)=>s+(l.platformEarning||0),0);
+  const payoutDue=_ledger.filter(l=>l.paymentType==='online_split'&&l.status!=='settled').reduce((s,l)=>s+(l.storePayout||0),0);
+  const codDue=_ledger.filter(l=>l.paymentType==='cod_due'&&l.status!=='settled').reduce((s,l)=>s+(l.platformEarning||0),0);
+  const sumEl=document.getElementById('ledger-summary');
+  if(sumEl){
+    sumEl.innerHTML=`
+      <div class="stat-card"><div class="stat-val" style="color:#38BDF8">₹${gross.toLocaleString('en-IN')}</div><div class="stat-lbl">Gross Order Volume</div></div>
+      <div class="stat-card"><div class="stat-val" style="color:#34D399">₹${earnings.toLocaleString('en-IN')}</div><div class="stat-lbl">Total Platform Commission</div></div>
+      <div class="stat-card"><div class="stat-val" style="color:#FBBF24">₹${payoutDue.toLocaleString('en-IN')}</div><div class="stat-lbl">Online Payout Pending to Stores</div></div>
+      <div class="stat-card"><div class="stat-val" style="color:#FB923C">₹${codDue.toLocaleString('en-IN')}</div><div class="stat-lbl">COD Commission Due from Stores</div></div>`;
+  }
+  const tbl=document.getElementById('ledger-table');
+  if(!tbl)return;
+  tbl.innerHTML=data.map(l=>`
+    <tr>
+      <td><span style="font-family:monospace;color:var(--blue);font-weight:700">${l.orderId}</span></td>
+      <td style="font-size:12px">${l.storeName||l.storeId}</td>
+      <td style="font-size:12px">${l.paymentMethod}</td>
+      <td><strong>₹${l.orderTotal}</strong></td>
+      <td style="color:#34D399;font-weight:700">₹${l.platformEarning} <span style="font-size:10px;color:var(--muted)">(${l.commissionPercent}%+₹${l.platformFee})</span></td>
+      <td><strong>₹${l.storePayout}</strong></td>
+      <td>${l.status==='settled'?'<span class="badge badge-green">Settled</span>':l.status==='due_from_store'?'<span class="badge badge-orange">COD Due</span>':'<span class="badge badge-yellow">Payout Pending</span>'}</td>
+      <td>${l.status!=='settled'?`<button class="btn btn-primary btn-xs" onclick="settleLedger('${l.id}')">Mark Settled</button>`:'<span style="font-size:11px;color:var(--muted)">Done</span>'}</td>
+    </tr>`).join('') || '<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:30px">No ledger entries yet</td></tr>';
+}
+
+async function settleLedger(id){
+  const res=await apiFetch(`/api/ledger/${id}/settle`,{method:'POST'});
+  if(res&&res.success){
+    const item=_ledger.find(x=>x.id===id);
+    if(item)item.status='settled';
+    renderLedger();
+    toast('Ledger entry marked settled ✅','success');
+  }
+}
+
+// ── BOOT
+document.addEventListener('DOMContentLoaded', async()=>{
+  const token = getToken();
+  if(!token){
+    showLoginOverlay();
+    return;
+  }
+  const me = await apiFetch('/api/auth/me');
+  if(!me || !me.user){
+    showLoginOverlay();
+    return;
+  }
+  applyAuthUI(me.user);
+  const storeLinkInput = document.getElementById('store-link');
+  if(storeLinkInput) storeLinkInput.value = window.location.origin + '/admin?role=store&id=HUB-104';
+  await refreshAll(true);
+  nav('dashboard');
+});
+</script>
+</body>
+</html>

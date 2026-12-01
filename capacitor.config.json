@@ -1,0 +1,9 @@
+{
+  "appId": "com.nearcart.app",
+  "appName": "NearCart",
+  "webDir": "build",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https"
+  }
+}
